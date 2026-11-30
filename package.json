@@ -30,10 +30,10 @@
     "busboy": "^1.6.0",
     "d3-geo": "^3.1.2",
     "i18n-iso-countries": "^7.14.0",
-    "lucide-react": "^1.72.0",
+    "lucide-react": "^1.77.0",
     "next": "16.4.6",
-    "nodemailer": "^10.5.0",
-    "openid-client": "6.8.9",
+    "nodemailer": "^10.6.1",
+    "openid-client": "6.9.1",
     "otplib": "^13.6.0",
     "pg": "^8.23.1",
     "prisma": "^7.10.1",
@@ -56,16 +56,19 @@
     "@types/react-dom": "^19.3.0",
     "@types/topojson-client": "^3.1.5",
     "@typescript/native": "npm:typescript@^7.0.2",
-    "@vitest/coverage-v8": "^5.1.0",
+    "@vitest/coverage-v8": "^5.1.1",
     "braces": "file:braces-compat",
     "eslint": "^9.39.5",
     "eslint-config-next": "16.4.6",
     "tsx": "^4.23.15",
     "typescript": "npm:@typescript/typescript6@^6.0.2",
-    "vitest": "^5.0.5"
+    "vitest": "^5.1.1"
   },
   "overrides": {
     "braces": "$braces",
+    "@prisma/config": {
+      "effect": "3.22.1"
+    },
     "deepmerge-ts": "8.0.1",
     "mysql2": "3.24.3",
     "postcss": "8.5.28",
