@@ -1,6 +1,6 @@
 # Surls Versioning Policy
 
-Current Version: 3.6.0
+Current Version: 3.7.0
 
 Surls follows Semantic Versioning (SemVer):
 
