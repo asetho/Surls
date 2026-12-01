@@ -1,5 +1,25 @@
 # Changelog
 
+## 3.7.0 - 2026-11-30
+
+### Added
+
+* Switch annotation mode on and off from the Surls app, website, and documentation in the ChatGPT browser.
+* See the latest release, stars, and forks in the GitHub badge on the Surls website.
+
+### Changed
+
+* Keep the light or dark theme in sync between the Surls website and documentation.
+* Expand the email delivery and macOS Share setup guides.
+
+### Security
+
+* Update Prisma's Effect dependency to 3.22.1 to resolve the high-severity Dependabot alert.
+
+### Upgrade Notes
+
+No database migration or new environment variables are required when upgrading from 3.6.0.
+
 ## 3.6.0 - 2026-11-12
 
 ### Changed
