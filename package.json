@@ -70,12 +70,12 @@
       "effect": "3.22.1"
     },
     "deepmerge-ts": "8.0.1",
-    "mysql2": "3.24.3",
+    "mysql2": "3.25.0",
     "postcss": "8.5.28",
     "@noble/hashes": "2.4.0",
     "sharp": "0.35.5",
     "@typescript-eslint/typescript-estree": {
-      "minimatch": "11.0.1"
+      "minimatch": "11.0.22"
     }
   },
   "engines": {
