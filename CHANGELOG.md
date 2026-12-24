@@ -1,5 +1,20 @@
 # Changelog
 
+## 3.7.1 - 2026-12-24
+
+### Changed
+
+* Update Nodemailer to 10.6.8 and Lucide icons to 1.94.0.
+* Refresh the Node.js and React type definitions, the Next.js ESLint configuration, and the GitHub Actions Node.js setup action.
+
+### Security
+
+* Update cross-spawn, minimatch, mysql2, and semver to address dependency security advisories.
+
+### Upgrade Notes
+
+No database migration or new environment variables are required when upgrading from 3.7.0.
+
 ## 3.7.0 - 2026-11-30
 
 ### Added
