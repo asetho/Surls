@@ -9,24 +9,33 @@ import { requestIpHash } from "./request";
 import { sessionLocationFromHeaders } from "./session-location";
 import { adminLoginPath } from "./admin-login-path";
 import { safeRedirectPath } from "./redirect-path";
+import { lockOidcSession, OidcSessionEndedError } from "./oidc-logout";
 
 export const SESSION_COOKIE = "surls_session";
 
-export async function createSession(userId: string, request: NextRequest) {
+export async function createSession(userId: string, request: NextRequest, oidcSessionKey?: string) {
   const token = randomToken(36);
   const now = new Date();
   const expiresAt = new Date(now.getTime() + env.SESSION_DAYS * 24 * 60 * 60 * 1000);
 
-  await prisma.session.create({
-    data: {
-      userId,
-      tokenHash: hashToken(token),
-      ipHash: requestIpHash(request),
-      userAgent: request.headers.get("user-agent"),
-      ...sessionLocationFromHeaders(request.headers, env.TRUST_PROXY),
-      expiresAt
-    }
-  });
+  const session = {
+    userId,
+    tokenHash: hashToken(token),
+    ipHash: requestIpHash(request),
+    userAgent: request.headers.get("user-agent"),
+    ...sessionLocationFromHeaders(request.headers, env.TRUST_PROXY),
+    expiresAt
+  };
+  if (oidcSessionKey) {
+    await prisma.$transaction(async (transaction) => {
+      await lockOidcSession(transaction, oidcSessionKey);
+      const revocation = await transaction.oidcLogoutRevocation.findUnique({ where: { sessionKey: oidcSessionKey } });
+      if (revocation && revocation.expiresAt > new Date()) throw new OidcSessionEndedError("The Auth session has ended.");
+      await transaction.session.create({ data: { ...session, oidcSessionKey } });
+    }, { isolationLevel: "ReadCommitted" });
+  } else {
+    await prisma.session.create({ data: session });
+  }
 
   await prisma.user.update({
     where: { id: userId },
@@ -78,12 +87,12 @@ export async function getCurrentSession() {
     return null;
   }
 
-  await prisma.session.update({
+  const touched = await prisma.session.updateMany({
     where: { id: session.id },
     data: { lastSeenAt: new Date(), ...sessionLocationFromHeaders(await headers(), env.TRUST_PROXY) }
   });
 
-  return session;
+  return touched.count === 1 ? session : null;
 }
 
 export async function requireAdmin() {

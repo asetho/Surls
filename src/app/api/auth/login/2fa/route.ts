@@ -15,6 +15,7 @@ import { checkRateLimit } from "@/lib/rate-limit";
 import { requestIp, requestIpHash, requestOriginMatchesApp } from "@/lib/request";
 import { verifyTotpCode } from "@/lib/totp";
 import { getSetting } from "@/lib/settings";
+import { OidcSessionEndedError } from "@/lib/oidc-logout";
 
 function pendingLoginRedirect(error: string, clearPending = false) {
   const url = new URL("/admin/2fa", appBaseUrl());
@@ -109,7 +110,13 @@ export async function POST(request: NextRequest) {
     await auditLog({ userId: user.id, action: AuditAction.BACKUP_CODE_USED });
   }
 
-  const { token, expiresAt } = await createSession(user.id, request);
+  let session: Awaited<ReturnType<typeof createSession>>;
+  try {
+    session = await createSession(user.id, request, pendingLogin.oidcSessionKey);
+  } catch (error) {
+    if (error instanceof OidcSessionEndedError) return restartLoginRedirect("Your Auth session ended. Sign in again to continue.");
+    throw error;
+  }
   await auditLog({
     userId: user.id,
     action: AuditAction.LOGIN_SUCCESS,
@@ -122,6 +129,6 @@ export async function POST(request: NextRequest) {
   // nosemgrep: javascript.express.open-redirect-deepsemgrep.open-redirect-deepsemgrep
   const response = NextResponse.redirect(new URL(pendingLogin.nextPath, appBaseUrl()), 303);
   response.cookies.set(PENDING_LOGIN_COOKIE, "", expiredPendingLoginCookieOptions());
-  setSessionCookie(response, token, expiresAt);
+  setSessionCookie(response, session.token, session.expiresAt);
   return response;
 }

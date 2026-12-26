@@ -52,6 +52,12 @@ OIDC_CLIENT_SECRET=<secret from Keycloak>
 OIDC_PROVIDER_NAME=Keycloak
 ```
 
+### Session-scoped Global Logout
+
+For an opted-in Keycloak profile, set `OIDC_BACKCHANNEL_LOGOUT_PROVIDER` to its provider key, such as `oidc-asetho-link`. The receiver is `/api/auth/external/<provider>/backchannel-logout`. In Keycloak, use that HTTPS URL as the client's Backchannel Logout URL, turn off Front-Channel Logout, and require the session ID.
+
+New sign-ins through the opted-in profile are linked to their Auth session. Existing sessions acquire that link on their next sign-in. Regular Surls **Logout** clears just the Surls session. When another linked app starts **Global Logout**, Surls verifies Keycloak's signed notification and revokes the Surls sessions linked to that Auth session ID.
+
 ### MFA confirmation and passkeys
 
 Surls reads MFA evidence only from the ID token validated by its HTTPS authorization-code exchange, including issuer, audience, expiration, state, PKCE, and nonce checks. Its `amr` claim must be an array of case-sensitive strings containing `mfa`, or both `pwd` and `otp` ([RFC 8176](https://www.rfc-editor.org/rfc/rfc8176.html)). A verified email, an enrolled authenticator, UserInfo attributes, a bare passkey method, or an arbitrary `acr` value such as `2` does not establish completed MFA. OAuth providers without this ID-token evidence use the Surls TOTP fallback when the Surls account has TOTP enabled. Accounts without Surls TOTP enabled can continue signing in normally.

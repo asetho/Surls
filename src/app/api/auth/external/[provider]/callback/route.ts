@@ -112,10 +112,11 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
         } else if (user.totpCredential?.enabled && profile.mfaVerified !== true) {
           response = NextResponse.redirect(new URL("/admin/2fa", appBaseUrl()), 303);
           response.cookies.set(PENDING_LOGIN_COOKIE, encodePendingLogin({
-            email: user.email, nextPath: pending.nextPath, purpose: "external_2fa", userId
+            email: user.email, nextPath: pending.nextPath, purpose: "external_2fa", userId,
+            ...(profile.oidcSessionKey ? { oidcSessionKey: profile.oidcSessionKey } : {})
           }), pendingLoginCookieOptions());
         } else {
-          const { token, expiresAt } = await createSession(userId, request);
+          const { token, expiresAt } = await createSession(userId, request, profile.oidcSessionKey);
           await auditLog({ userId, action: AuditAction.LOGIN_SUCCESS, ipHash: requestIpHash(request),
             userAgent: request.headers.get("user-agent"), details: { provider } });
           response = NextResponse.redirect(new URL(pending.nextPath, appBaseUrl()), 303);

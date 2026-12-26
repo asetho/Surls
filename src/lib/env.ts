@@ -43,6 +43,7 @@ const envSchema = z
     OIDC_CLIENT_ID: emptyToUndefined(z.string().optional()),
     OIDC_CLIENT_SECRET: emptyToUndefined(z.string().optional()),
     OIDC_PROVIDER_NAME: emptyToUndefined(z.string().max(80).default("Single sign-on")),
+    OIDC_BACKCHANNEL_LOGOUT_PROVIDER: emptyToUndefined(z.string().max(128).regex(/^oidc(?:-[a-z0-9-]+)?$/).optional()),
     GOOGLE_CLIENT_ID: emptyToUndefined(z.string().optional()),
     GOOGLE_CLIENT_SECRET: emptyToUndefined(z.string().optional()),
     FACEBOOK_CLIENT_ID: emptyToUndefined(z.string().optional()),
