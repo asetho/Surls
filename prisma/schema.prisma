@@ -101,6 +101,7 @@ model Session {
   id          String   @id @default(cuid())
   userId      String
   tokenHash   String   @unique
+  oidcSessionKey String?
   ipHash      String?
   userAgent   String?
   country     String?
@@ -113,6 +114,14 @@ model Session {
   user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])
+  @@index([expiresAt])
+  @@index([oidcSessionKey])
+}
+
+model OidcLogoutRevocation {
+  sessionKey String   @id
+  expiresAt  DateTime
+
   @@index([expiresAt])
 }
 

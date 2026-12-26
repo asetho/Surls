@@ -7,6 +7,7 @@ import {
 } from "./external-provider-settings";
 import { safeRedirectPath } from "./redirect-path";
 import type { ProfileVerificationAction } from "./profile-verification";
+import { oidcLogoutEnabled, oidcSessionKey, validOidcIdentifier } from "./oidc-logout";
 
 export { externalCallbackUrl, isExternalProvider } from "./external-provider-settings";
 export type { ExternalProvider } from "./external-provider-settings";
@@ -88,6 +89,7 @@ async function oidcConfiguration(provider: "oidc" | "google" | "microsoft", cred
 export type ExternalIdentityProfile = {
   subject: string; email: string | null; emailVerified: boolean; name: string | null; mfaVerified: boolean;
   authenticatedAt?: number | null;
+  oidcSessionKey?: string;
 };
 
 function confirmsMfa(amr: unknown): boolean {
@@ -141,6 +143,11 @@ export async function externalProfile(provider: ExternalProvider, callback: URL,
     });
     const claims = tokens.claims();
     if (!claims || typeof claims.sub !== "string" || !claims.sub) throw new Error("The provider did not return an identity.");
+    let sessionKey: string | undefined;
+    if (!pending.userId && oidcLogoutEnabled(credentials)) {
+      if (!validOidcIdentifier(claims.sid)) throw new Error("The provider did not return an Auth session ID.");
+      sessionKey = oidcSessionKey(claims.iss, credentials.id, claims.sid);
+    }
     let userInfo: Awaited<ReturnType<typeof oidc.fetchUserInfo>> | null = null;
     if (!(claims.email_verified === true && typeof claims.email === "string") && tokens.access_token) {
       userInfo = await oidc.fetchUserInfo(configuration, tokens.access_token, claims.sub).catch(() => null);
@@ -156,6 +163,7 @@ export async function externalProfile(provider: ExternalProvider, callback: URL,
       // UserInfo, account enrollment, and callback parameters are not MFA proof.
       mfaVerified: confirmsMfa(claims.amr),
       authenticatedAt: typeof claims.auth_time === "number" ? claims.auth_time : null,
+      ...(sessionKey ? { oidcSessionKey: sessionKey } : {}),
       name: typeof claims.name === "string" ? claims.name : typeof userInfo?.name === "string" ? userInfo.name : null
     };
   }

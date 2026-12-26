@@ -128,7 +128,7 @@ describe("admin login flow", () => {
     const pending = encodePendingLogin({ email: "admin@example.com", nextPath: "/admin/links", purpose: "external_2fa", userId: "user_123" });
     const response = await POST(formRequest("/api/auth/login/2fa", loginForm({ code: "123456" }), `${PENDING_LOGIN_COOKIE}=${pending}`));
     expect(response.status).toBe(303);
-    expect(auth.createSession).toHaveBeenCalledWith("user_123", expect.any(NextRequest));
+    expect(auth.createSession).toHaveBeenCalledWith("user_123", expect.any(NextRequest), undefined);
   });
 
   it("rejects password login before credential checks when the Turnstile challenge fails", async () => {
@@ -243,7 +243,7 @@ describe("admin login flow", () => {
       data: { usedAt: expect.any(Date) },
       where: { id: "backup_123", userId: "user_123", usedAt: null }
     });
-    expect(auth.createSession).toHaveBeenCalledWith("user_123", expect.any(NextRequest));
+    expect(auth.createSession).toHaveBeenCalledWith("user_123", expect.any(NextRequest), undefined);
     expect(response.headers.get("set-cookie")).toContain("surls_session");
   });
 

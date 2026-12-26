@@ -90,7 +90,7 @@ describe("external sign-in callback", () => {
     expect(response.status).toBe(303);
     expect(response.headers.get("location")).toBe("http://localhost:3000/admin/links");
     expect(identity.resolveExternalIdentity).toHaveBeenCalledWith(expect.objectContaining({ provider: "google" }), expect.objectContaining({ subject: "subject" }), null);
-    expect(auth.createSession).toHaveBeenCalledWith("user_1", expect.any(NextRequest));
+    expect(auth.createSession).toHaveBeenCalledWith("user_1", expect.any(NextRequest), undefined);
   });
 
   it("accepts a separate provider profile callback without changing its provider type", async () => {
@@ -143,9 +143,21 @@ describe("external sign-in callback", () => {
     const { GET } = await import("@/app/api/auth/external/[provider]/callback/route");
     const response = await GET(callback(), { params: Promise.resolve({ provider: "google" }) });
     expect(response.headers.get("location")).toBe("http://localhost:3000/admin/links");
-    expect(auth.createSession).toHaveBeenCalledWith("user_1", expect.any(NextRequest));
+    expect(auth.createSession).toHaveBeenCalledWith("user_1", expect.any(NextRequest), undefined);
     expect(response.headers.get("set-cookie")).toContain("surls_session");
     expect(response.cookies.get(PENDING_LOGIN_COOKIE)).toBeUndefined();
+  });
+
+  it("preserves the Auth session binding through the local second factor", async () => {
+    const oidcSessionKey = "1".repeat(64);
+    external.externalProfile.mockResolvedValue({ subject: "subject", emailVerified: true, mfaVerified: false, oidcSessionKey });
+    prisma.user.findUnique.mockResolvedValue({ email: "user@example.com", totpCredential: { enabled: true } });
+    const { GET } = await import("@/app/api/auth/external/[provider]/callback/route");
+    const response = await GET(callback(), { params: Promise.resolve({ provider: "google" }) });
+    expect(decodePendingLogin(response.cookies.get(PENDING_LOGIN_COOKIE)?.value)).toMatchObject({
+      purpose: "external_2fa", oidcSessionKey
+    });
+    expect(auth.createSession).not.toHaveBeenCalled();
   });
 
   it("retries a stale OIDC session without MFA once with fresh authentication", async () => {

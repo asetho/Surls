@@ -11,6 +11,7 @@ type PendingLoginPayload = {
   nextPath: string;
   purpose: "login_2fa" | "external_2fa";
   userId: string;
+  oidcSessionKey?: string;
 };
 
 export function pendingLoginCookieOptions() {
@@ -55,6 +56,8 @@ export function decodePendingLogin(signedValue: string | undefined): PendingLogi
   try {
     const payload = JSON.parse(Buffer.from(encoded, "base64url").toString("utf8")) as PendingLoginPayload;
     if ((payload.purpose !== "login_2fa" && payload.purpose !== "external_2fa") || !payload.userId || !payload.email || !payload.issuedAt) return null;
+    if (payload.oidcSessionKey !== undefined && (payload.purpose !== "external_2fa" ||
+        typeof payload.oidcSessionKey !== "string" || !/^[a-f0-9]{64}$/.test(payload.oidcSessionKey))) return null;
     if (Date.now() - payload.issuedAt > PENDING_LOGIN_MAX_AGE_SECONDS * 1000) return null;
     return {
       ...payload,
