@@ -1,5 +1,16 @@
 # Changelog
 
+## 3.8.0 - 2026-12-27
+
+### Added
+
+* Let an opted-in Keycloak profile revoke its linked Surls session when another app starts Global Logout. Regular Surls sign-out still ends only the Surls session.
+* Pass the optional `OIDC_BACKCHANNEL_LOGOUT_PROVIDER` setting through Docker Compose.
+
+### Upgrade Notes
+
+The Docker app applies an additive database migration at startup. Global Logout is off by default. To opt in, set `OIDC_BACKCHANNEL_LOGOUT_PROVIDER` to the Keycloak profile key and configure its backchannel callback. Existing Surls sessions become eligible after signing in again.
+
 ## 3.7.1 - 2026-12-24
 
 ### Changed
